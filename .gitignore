@@ -1,0 +1,5 @@
+.openai/
+.DS_Store
+FolioQR.zip
+FolioQR.html
+dist/
