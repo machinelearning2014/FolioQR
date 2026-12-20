@@ -3,6 +3,10 @@ const fields=['First name','Last name','Job title','Company','Phone number','Ema
 const drafts=[Array(8).fill(''),Array(8).fill('')]
 const businessSample=['','','','Studio North','+1 415 555 0142','office@example.com','https://example.com','San Francisco, CA']
 let isBusiness=false
+const started=[false,false]
+function track(action){
+ window.gtag?.('event',action,{card_type:isBusiness?'business':'individual'})
+}
 function selectType(next){
  for(const e of details.elements)drafts[+isBusiness][e.dataset.index]=e.value
  isBusiness=next
@@ -20,8 +24,8 @@ function selectType(next){
  })
  render()
 }
-individual.onclick=()=>selectType(false)
-business.onclick=()=>selectType(true)
+individual.onclick=()=>{selectType(false);track('select_individual')}
+business.onclick=()=>{selectType(true);track('select_business')}
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+el.dataset.i+'"/></svg>'))
 for(let i=0;i<38;i++)waves.insertAdjacentHTML('beforeend','<path fill="none" stroke="#42b6a6" opacity=".32" d="M-10 '+(210+i*6)+' C140 '+(520+i*3)+' 340 '+(110+i*11)+' 500 '+(320-i*5)+'"/>')
 const escapeValue=s=>s.replace(/[\\,;]/g,'\\$&')
@@ -41,6 +45,7 @@ function render(){
  const qr=new QR(0,0)
  qr.addData(String.fromCharCode(...new TextEncoder().encode(rows.join('\r\n'))))
  try{qr.make()}catch{
+ if(!download.disabled)track('qr_error')
  code.hidden=true;code.style.display='none';person.textContent='Please shorten your details';role.textContent='This contact exceeds QR capacity.';download.disabled=printBtn.disabled=true;return
  }
  code.hidden=false;code.style.display='block';download.disabled=printBtn.disabled=false
@@ -54,15 +59,24 @@ function render(){
  role.textContent=isBusiness?(tel||email||url):[title,org].filter(v=>v&&v!==full).join(' · ')
  document.getElementById('status').textContent=demo?'Sample':'Live preview'
 }
-details.oninput=render
+details.oninput=()=>{
+ if(!started[+isBusiness]){
+ started[+isBusiness]=true
+ track('form_started')
+ }
+ render()
+}
 details.onsubmit=e=>e.preventDefault()
-clearAll.onclick=()=>{for(const e of details.elements)e.value="";render();details.elements[0].focus()}
+clearAll.onclick=()=>{
+ track('form_clear')
+ started[+isBusiness]=false
+ for(const e of details.elements)e.value="";render();details.elements[0].focus()}
 function ready(){
  if(isBusiness&&!details.elements[0].value.trim())details.elements[0].value=''
  render()
  if(!Array.from(details.elements).some(e=>e.value.trim())){details.elements[0].setCustomValidity('Enter your details to replace the sample.');details.reportValidity();details.elements[0].setCustomValidity('');return false}
  return details.reportValidity()
 }
-download.onclick=()=>{if(ready()){const link=document.createElement('a');link.download='contact-qr.png';link.href=code.toDataURL();link.click()}}
-printBtn.onclick=()=>{if(ready())window.print()}
+download.onclick=()=>{if(ready()){const link=document.createElement('a');link.download='contact-qr.png';link.href=code.toDataURL();link.click();track('qr_download')}}
+printBtn.onclick=()=>{if(ready()){track('qr_print');window.print()}}
 selectType(false)
