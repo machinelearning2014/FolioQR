@@ -77,6 +77,44 @@ function ready(){
  if(!Array.from(details.elements).some(e=>e.value.trim())){details.elements[0].setCustomValidity('Enter your details to replace the sample.');details.reportValidity();details.elements[0].setCustomValidity('');return false}
  return details.reportValidity()
 }
-download.onclick=()=>{if(ready()){const link=document.createElement('a');link.download='contact-qr.png';link.href=code.toDataURL();link.click();track('qr_download')}}
+const saveDialog=document.getElementById('savePng')
+const pngImage=saveDialog.querySelector('img')
+const pngLink=saveDialog.querySelector('a')
+const shareButton=document.getElementById('sharePng')
+saveDialog.onclose=()=>{
+ URL.revokeObjectURL(pngLink.href)
+ pngLink.removeAttribute('href')
+ pngImage.removeAttribute('src')
+ shareButton.onclick=null
+}
+download.onclick=()=>{
+ if(!ready()||download.disabled)return
+ track('qr_download')
+ const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches
+ code.toBlob(blob=>{
+ const url=blob?URL.createObjectURL(blob):code.toDataURL()
+ if(!mobile||!saveDialog.showModal){
+ const link=document.createElement('a')
+ link.download=pngLink.download
+ link.href=url
+ document.body.append(link)
+ link.click()
+ link.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+ return
+ }
+ pngImage.src=pngLink.href=url
+ shareButton.hidden=true
+ saveDialog.showModal()
+ if(!blob||!navigator.share||!navigator.canShare)return
+ const data={files:[new File([blob],pngLink.download,{type:'image/png'})]}
+ if(!navigator.canShare(data))return
+ shareButton.hidden=false
+ shareButton.onclick=async()=>{
+ try{await navigator.share(data)}
+ catch(error){if(error.name!=='AbortError')shareButton.hidden=true}
+ }
+ },'image/png')
+}
 printBtn.onclick=()=>{if(ready()){track('qr_print');window.print()}}
 selectType(false)

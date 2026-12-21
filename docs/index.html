@@ -16,7 +16,7 @@ gtag('config','G-CFGF6R0D9H',{
 @media(max-width:850px){.grid{grid-template-columns:1fr}main{max-width:580px}section{padding:20px}h1{margin-top:30px}.preview{order:2}.actions{gap:8px}}
 @media print{header,main>h1,main>p,section:first-child,.preview>*:not(.card){display:none!important}.grid{display:block}.preview,.card{background:white;box-shadow:none;border:none;padding:0}.card{width:60mm}}
 .switch{display:flex;background:#edf3f2;border-radius:11px;padding:4px;margin-top:18px}.switch button{flex:1;color:#486160;padding:11px;border-radius:8px}.switch [aria-pressed=true]{background:#00796d;color:white}form.business label{grid-column:1/-1}
-</style>
+#sharePng[hidden]{display:none}#savePng a{color:#00796d}</style>
 <header><nav><b><svg width="35" height="35" viewBox="0 0 35 35"><rect width="35" height="35" rx="9" fill="#00796d"/><path stroke="white" stroke-width="3" fill="none" d="M8 8h6v6H8zM21 8h6v6h-6zM8 21h6v6H8zM20 19v5h7v5M20 27v2M27 19v2"/></svg>Folio<span>QR</span></b><button onclick="guide.showModal()" data-i="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.01">How it works</button></nav></header>
 <main><h1>Create your digital business card</h1><p>Enter your details to generate a QR code people can scan to save your contact.</p>
 <div class=grid><section><div class=row><h2>Contact details</h2><button id=clearAll data-i="M3 4v6h6M3 10a9 9 0 1 1 2 8">Clear all</button></div><div class=switch role=group aria-label="Contact type"><button id=individual aria-pressed=true>Individual</button><button id=business aria-pressed=false>Business</button></div><form id=details autocomplete=on></form>
@@ -25,5 +25,13 @@ gtag('config','G-CFGF6R0D9H',{
 <div class=card><canvas id=code aria-label="Contact QR code"></canvas><h3 id=person></h3><div id=role></div></div>
 <p>Scan with your phone’s camera to save the contact.</p>
 <div class=actions><button id=download data-i="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5">Download PNG</button><button id=printBtn data-i="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6z">Print</button></div></section></div></main>
+<dialog id="savePng" aria-labelledby="saveTitle">
+<h2 id="saveTitle">Save your QR code</h2>
+<img alt="Contact QR code" style="display:block;width:min(100%,34vh);margin:auto">
+<p>Press and hold the image to save it. On iPhone, choose Save to Photos or Save Image if available.</p>
+<button id="sharePng" hidden>Share or save image</button>
+<p><a download="contact-qr.png">Download PNG</a> to your browser’s downloads folder.</p>
+<button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
 <dialog id=guide><h2>How it works</h2><ol><li>Choose Individual or Business and enter your details. The sample is replaced as soon as you type.</li><li>Download the QR image or print the card. Anyone with the code can read your details. Reprint after changes.</li><li>Scan with a compatible camera or vCard reader. Open the contact prompt and tap Save or Add to Contacts.</li></ol><button onclick="guide.close()">Got it</button></dialog>
 <script src=qr.js></script><script src=app.js></script></html>
